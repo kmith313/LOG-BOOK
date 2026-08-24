@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>वाहन चालक पंजी</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F2A44">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1F2A44;
+    --paper:#FBFAF7;
+    --paper-2:#F1EEE6;
+    --steel:#3E6990;
+    --steel-dark:#2C4C68;
+    --stamp:#C98A2C;
+    --slate:#6B7280;
+    --line:#D8D2C4;
+    --ok:#2F7B4F;
+    --err:#B3452F;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper-2);
+    font-family:'Inter','Noto Sans Devanagari',sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    -webkit-font-smoothing:antialiased;
+  }
+  .lang{font-family:'Noto Sans Devanagari','Inter',sans-serif;}
+  .wrap{
+    width:100%;
+    max-width:480px;
+    background:var(--paper);
+    min-height:100vh;
+    box-shadow:0 0 40px rgba(31,42,68,0.08);
+    position:relative;
+  }
+  /* spine / perforation strip */
+  .spine{
+    position:absolute; left:0; top:0; bottom:0; width:14px;
+    background:repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 14px);
+    border-right:1px dashed var(--line);
+  }
+  .content{padding:20px 18px 100px 30px;}
+  header.top{
+    padding:22px 18px 16px 30px;
+    background:var(--ink);
+    color:var(--paper);
+    position:relative;
+  }
+  header.top .eyebrow{
+    font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:#B9C4D6; font-weight:600; margin-bottom:4px;
+  }
+  header.top h1{
+    margin:0; font-size:21px; font-weight:700; line-height:1.25;
+  }
+  header.top .sub{
+    margin-top:6px; font-size:12.5px; color:#C7CFDB; line-height:1.5;
+  }
+  .stamp-badge{
+    position:absolute; top:20px; right:16px;
+    border:1.5px solid var(--stamp); color:var(--stamp);
+    border-radius:999px; padding:5px 10px; font-size:10.5px;
+    font-weight:700; letter-spacing:.04em; transform:rotate(6deg);
+    background:rgba(201,138,44,0.08);
+  }
+
+  fieldset{
+    border:none; margin:0 0 18px 0; padding:0;
+  }
+  legend{
+    display:flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:700; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--steel-dark);
+    padding:0 0 8px 0; width:100%;
+    border-bottom:1px solid var(--line); margin-bottom:12px;
+  }
+  legend .num{
+    font-family:'JetBrains Mono',monospace;
+    background:var(--steel); color:#fff;
+    width:20px; height:20px; border-radius:5px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:11px;
+  }
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block; font-size:12px; font-weight:600; color:var(--slate);
+    margin-bottom:5px;
+  }
+  .field label .req{color:var(--err);}
+  input[type=text], input[type=date], input[type=time], input[type=number], select, textarea{
+    width:100%; padding:11px 12px; font-size:15px;
+    border:1.5px solid var(--line); border-radius:8px;
+    background:#fff; color:var(--ink); font-family:inherit;
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--steel);
+    box-shadow:0 0 0 3px rgba(62,105,144,0.15);
+  }
+  input[type=number]{font-family:'JetBrains Mono',monospace; font-weight:500;}
+  textarea{resize:vertical; min-height:56px;}
+
+  .segmented{display:flex; border:1.5px solid var(--line); border-radius:8px; overflow:hidden;}
+  .segmented button{
+    flex:1; border:none; background:#fff; padding:11px 8px; font-size:13.5px;
+    font-weight:600; color:var(--slate); cursor:pointer; font-family:inherit;
+    border-right:1px solid var(--line);
+  }
+  .segmented button:last-child{border-right:none;}
+  .segmented button.active{background:var(--steel); color:#fff;}
+
+  .distance-pill{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper-2); border:1px dashed var(--line);
+    border-radius:8px; padding:9px 12px; font-size:13px; color:var(--slate);
+    margin-top:2px;
+  }
+  .distance-pill b{
+    font-family:'JetBrains Mono',monospace; color:var(--stamp); font-size:15px;
+  }
+
+  .fuel-toggle{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--paper-2); border-radius:8px; padding:11px 13px;
+    margin-bottom:12px; cursor:pointer; user-select:none;
+  }
+  .fuel-toggle span{font-size:13.5px; font-weight:600; color:var(--ink);}
+  .switch{
+    width:40px; height:23px; border-radius:999px; background:var(--line);
+    position:relative; transition:background .15s;
+  }
+  .switch::after{
+    content:''; position:absolute; top:2px; left:2px; width:19px; height:19px;
+    border-radius:50%; background:#fff; transition:left .15s; box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .fuel-toggle.on .switch{background:var(--steel);}
+  .fuel-toggle.on .switch::after{left:19px;}
+  #fuelBody{display:none;}
+  #fuelBody.show{display:block;}
+
+  .cost-pill{
+    display:flex; align-items:center; justify-content:space-between;
+    background:#fff; border:1px solid var(--line); border-radius:8px;
+    padding:9px 12px; margin-top:2px; font-size:13px; color:var(--slate);
+  }
+  .cost-pill b{font-family:'JetBrains Mono',monospace; color:var(--ok); font-size:15px;}
+
+  .submit-bar{
+    position:sticky; bottom:0; left:0; right:0;
+    background:linear-gradient(180deg, rgba(251,250,247,0) 0%, var(--paper) 30%);
+    padding:14px 18px 18px 30px;
+  }
+  .btn-submit{
+    width:100%; padding:15px; border:none; border-radius:10px;
+    background:var(--steel); color:#fff; font-size:15.5px; font-weight:700;
+    cursor:pointer; font-family:inherit; letter-spacing:.01em;
+    box-shadow:0 6px 16px rgba(62,105,144,0.35);
+    transition:transform .1s, background .15s;
+  }
+  .btn-submit:active{transform:scale(.98);}
+  .btn-submit:disabled{background:var(--slate); box-shadow:none; cursor:default;}
+
+  .toast{
+    position:fixed; left:50%; transform:translateX(-50%) translateY(20px);
+    bottom:24px; padding:12px 18px; border-radius:9px; font-size:13.5px;
+    font-weight:600; color:#fff; opacity:0; pointer-events:none;
+    transition:opacity .2s, transform .2s; z-index:50; max-width:90%; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast.ok{background:var(--ok);}
+  .toast.err{background:var(--err);}
+
+  .setup-banner{
+    background:#FFF4E5; border:1px solid var(--stamp); color:#7A5215;
+    font-size:12px; line-height:1.5; padding:10px 12px; border-radius:8px;
+    margin:0 18px 14px 30px;
+  }
+  .recent{
+    margin-top:4px; border-top:1px solid var(--line); padding-top:12px;
+  }
+  .recent h3{
+    font-size:11.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--slate); margin:0 0 8px 0;
+  }
+  .recent-item{
+    display:flex; justify-content:space-between; gap:10px;
+    font-size:12.5px; padding:7px 0; border-bottom:1px dashed var(--line);
+    color:var(--ink);
+  }
+  .recent-item .m{color:var(--slate);}
+</style>
+</head>
+<body>
+<div class="wrap lang">
+  <div class="spine"></div>
+  <header class="top">
+    <div class="eyebrow">वाहन चालक पंजी</div>
+    <h1>ट्रिप एंट्री दर्ज करें</h1>
+    <div class="sub">भरें और सबमिट करें — डेटा सीधे Google Sheet में सेव होगा</div>
+    <div class="stamp-badge">लॉग बुक</div>
+  </header>
+
+  <div id="setupBanner" class="setup-banner" style="display:none;">
+    ⚠️ यह ऐप अभी Google Sheet से नहीं जुड़ा है। नीचे दिए setup instructions फॉलो करें और <code>SCRIPT_URL</code> अपडेट करें।
+  </div>
+
+  <div class="content">
+    <form id="logForm">
+
+      <fieldset>
+        <legend><span class="num">1</span>तारीख व समय</legend>
+        <div class="field">
+          <label>तारीख <span class="req">*</span></label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>कब से (समय)</label>
+            <input type="time" id="timeFrom">
+          </div>
+          <div class="field">
+            <label>कब तक (समय)</label>
+            <input type="time" id="timeTo">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">2</span>रीडिंग / कि.मी.</legend>
+        <div class="row2">
+          <div class="field">
+            <label>कहाँ से (शुरुआती)</label>
+            <input type="number" id="kmFrom" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label>कहाँ तक (अंतिम)</label>
+            <input type="number" id="kmTo" inputmode="numeric" placeholder="0">
+          </div>
+        </div>
+        <div class="distance-pill">
+          <span>कुल तय दूरी</span>
+          <b id="distanceOut">— km</b>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">3</span>यात्रा विवरण</legend>
+        <div class="field">
+          <label>अधिकारी का नाम व पद <span class="req">*</span></label>
+          <input type="text" id="officer" required placeholder="जैसे — श्री रमेश यादव, तहसीलदार">
+        </div>
+        <div class="field">
+          <label>गंतव्य स्थान <span class="req">*</span></label>
+          <input type="text" id="destination" required placeholder="जहाँ जाना है">
+        </div>
+        <div class="field">
+          <label>यात्रा का कारण</label>
+          <input type="text" id="purpose" placeholder="जैसे — निरीक्षण, बैठक">
+        </div>
+        <div class="field">
+          <label>ड्यूटी / निजी</label>
+          <div class="segmented" id="dutyToggle">
+            <button type="button" class="active" data-val="ड्यूटी">ड्यूटी</button>
+            <button type="button" data-val="निजी">निजी</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">4</span>ड्राइवर</legend>
+        <div class="field">
+          <label>ड्राइवर का नाम <span class="req">*</span></label>
+          <input type="text" id="driver" required placeholder="ड्राइवर का नाम">
+        </div>
+        <div class="field">
+          <label>हस्ताक्षर (नाम टाइप करें)</label>
+          <input type="text" id="signature" placeholder="पुष्टि हेतु नाम लिखें">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div class="fuel-toggle" id="fuelToggle">
+          <span>⛽ आज ईंधन भरवाया?</span>
+          <div class="switch"></div>
+        </div>
+        <div id="fuelBody">
+          <div class="row2">
+            <div class="field">
+              <label>ईंधन की तारीख</label>
+              <input type="date" id="fuelDate">
+            </div>
+            <div class="field">
+              <label>प्रकार</label>
+              <div class="segmented" id="fuelTypeToggle">
+                <button type="button" class="active" data-val="पेट्रोल">पेट्रोल</button>
+                <button type="button" data-val="डीज़ल">डीज़ल</button>
+              </div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>मात्रा (लीटर)</label>
+              <input type="number" id="fuelLitre" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label>दर ₹/लीटर</label>
+              <input type="number" id="fuelRate" step="0.01" placeholder="0.00">
+            </div>
+          </div>
+          <div class="cost-pill">
+            <span>ईंधन लागत ₹ (स्वतः गणना, बदल सकते हैं)</span>
+            <b id="costOut">₹0.00</b>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <input type="number" id="fuelCost" step="0.01" placeholder="अगर लागत सीधे भरनी हो तो यहाँ लिखें">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend><span class="num">5</span>टिप्पणी</legend>
+        <div class="field">
+          <label>विवरण / टिप्पणी</label>
+          <textarea id="remarks" placeholder="कोई अतिरिक्त जानकारी..."></textarea>
+        </div>
+      </fieldset>
+
+      <div class="recent" id="recentWrap" style="display:none;">
+        <h3>आज की सबमिट की गई एंट्रीज़</h3>
+        <div id="recentList"></div>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="submit-bar">
+    <button type="submit" form="logForm" class="btn-submit" id="submitBtn">एंट्री सेव करें</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= यहाँ अपना Google Apps Script Web App URL पेस्ट करें =======
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeP7RnZukHO-V3RwNYnD8oW2hROfdBjKECVoVK90jlUdzGtA3XpHj5kq8QRbtutnZq/exec";
+// ===================================================================
+
+const todayISO = () => new Date().toISOString().slice(0,10);
+document.getElementById('date').value = todayISO();
+
+if (SCRIPT_URL.indexOf('PASTE_YOUR') === 0) {
+  document.getElementById('setupBanner').style.display = 'block';
+}
+
+// segmented toggles
+function wireSegment(id){
+  const el = document.getElementById(id);
+  el.addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    [...el.children].forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+}
+wireSegment('dutyToggle');
+wireSegment('fuelTypeToggle');
+function segVal(id){ return document.querySelector('#'+id+' button.active').dataset.val; }
+
+// distance live calc
+function updateDistance(){
+  const f = parseFloat(document.getElementById('kmFrom').value);
+  const t = parseFloat(document.getElementById('kmTo').value);
+  const out = document.getElementById('distanceOut');
+  if(!isNaN(f) && !isNaN(t) && t>=f){ out.textContent = (t-f).toLocaleString('en-IN')+' km'; }
+  else { out.textContent = '— km'; }
+}
+document.getElementById('kmFrom').addEventListener('input', updateDistance);
+document.getElementById('kmTo').addEventListener('input', updateDistance);
+
+// fuel section toggle
+const fuelToggle = document.getElementById('fuelToggle');
+const fuelBody = document.getElementById('fuelBody');
+let fuelOn = false;
+fuelToggle.addEventListener('click', ()=>{
+  fuelOn = !fuelOn;
+  fuelToggle.classList.toggle('on', fuelOn);
+  fuelBody.classList.toggle('show', fuelOn);
+  if(fuelOn && !document.getElementById('fuelDate').value){
+    document.getElementById('fuelDate').value = document.getElementById('date').value;
+  }
+});
+
+// cost auto calc
+function updateCost(){
+  const l = parseFloat(document.getElementById('fuelLitre').value) || 0;
+  const r = parseFloat(document.getElementById('fuelRate').value) || 0;
+  const auto = l*r;
+  document.getElementById('costOut').textContent = '₹'+auto.toLocaleString('en-IN',{minimumFractionDigits:2, maximumFractionDigits:2});
+  if(!document.getElementById('fuelCost').value){
+    document.getElementById('fuelCost').placeholder = auto ? auto.toFixed(2) : 'अगर लागत सीधे भरनी हो तो यहाँ लिखें';
+  }
+}
+document.getElementById('fuelLitre').addEventListener('input', updateCost);
+document.getElementById('fuelRate').addEventListener('input', updateCost);
+
+// toast helper
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show '+type;
+  setTimeout(()=>{ t.className = 'toast '+type; }, 2600);
+}
+
+// recent list (session only, for confidence — not read from sheet)
+let recentEntries = [];
+function pushRecent(entry){
+  recentEntries.unshift(entry);
+  recentEntries = recentEntries.slice(0,5);
+  const wrap = document.getElementById('recentWrap');
+  const list = document.getElementById('recentList');
+  wrap.style.display = 'block';
+  list.innerHTML = recentEntries.map(e=>
+    `<div class="recent-item"><span>${e.destination||'—'} · ${e.driver||'—'}</span><span class="m">${e.date}</span></div>`
+  ).join('');
+}
+
+document.getElementById('logForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+
+  const kmFrom = document.getElementById('kmFrom').value;
+  const kmTo = document.getElementById('kmTo').value;
+  let distance = '';
+  if(kmFrom!=='' && kmTo!=='' && Number(kmTo)>=Number(kmFrom)){ distance = Number(kmTo)-Number(kmFrom); }
+
+  const litre = document.getElementById('fuelLitre').value;
+  const rate = document.getElementById('fuelRate').value;
+  let cost = document.getElementById('fuelCost').value;
+  if(cost === '' && litre && rate){ cost = (parseFloat(litre)*parseFloat(rate)).toFixed(2); }
+  const fuelType = segVal('fuelTypeToggle');
+
+  const payload = {
+    date: document.getElementById('date').value,
+    timeFrom: document.getElementById('timeFrom').value,
+    timeTo: document.getElementById('timeTo').value,
+    kmFrom: kmFrom,
+    kmTo: kmTo,
+    distance: distance,
+    fuelDate: fuelOn ? document.getElementById('fuelDate').value : '',
+    fuelLitre: fuelOn ? (fuelType==='पेट्रोल' ? litre : '') : '',
+    dieselLitre: fuelOn ? (fuelType==='डीज़ल' ? litre : '') : '',
+    fuelCost: fuelOn ? cost : '',
+    officer: document.getElementById('officer').value,
+    destination: document.getElementById('destination').value,
+    purpose: document.getElementById('purpose').value,
+    dutyType: segVal('dutyToggle'),
+    signature: document.getElementById('signature').value,
+    driver: document.getElementById('driver').value,
+    remarks: document.getElementById('remarks').value
+  };
+
+  if(!payload.date || !payload.officer || !payload.destination || !payload.driver){
+    showToast('कृपया ज़रूरी फ़ील्ड (*) भरें', 'err');
+    return;
+  }
+  if(SCRIPT_URL.indexOf('PASTE_YOUR') === 0){
+    showToast('पहले Google Sheet setup पूरा करें (नीचे निर्देश देखें)', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'सेव हो रहा है...';
+
+  try{
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    showToast('✓ एंट्री सेव हो गई', 'ok');
+    pushRecent(payload);
+    document.getElementById('logForm').reset();
+    document.getElementById('date').value = todayISO();
+    updateDistance();
+    document.getElementById('costOut').textContent = '₹0.00';
+    fuelOn = false; fuelToggle.classList.remove('on'); fuelBody.classList.remove('show');
+  }catch(err){
+    showToast('सेव नहीं हो पाया — इंटरनेट जांचें', 'err');
+  }finally{
+    btn.disabled = false; btn.textContent = 'एंट्री सेव करें';
+  }
+});
+</script>
+</body>
+</html>
